@@ -224,7 +224,7 @@ export default function TodayView() {
       {/* ── HERO BANNER: END OF DAY / TRWAJĄ TERAZ / NAJBLIŻSZE ZAJĘCIA ── */}
       {allTodayClassesPassed ? (
         <div className="relative overflow-hidden rounded-2xl mb-8 sm:mb-10 border border-emerald-500/40 bg-gradient-to-br from-emerald-950/25 via-gray-900 to-gray-900 p-5 sm:p-6 pb-7 sm:pb-8 md:p-6 md:pb-8 min-h-[145px] shadow-lg flex flex-col md:flex-row md:items-start justify-between gap-4 md:gap-6">
-          <div className="space-y-2 min-w-0 flex-1">
+          <div className="space-y-2 w-full min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
                 <CheckCircle2 size={13} className="text-emerald-400" />
@@ -237,7 +237,7 @@ export default function TodayView() {
             <h3 className="text-lg sm:text-xl md:text-2xl font-extrabold text-white">
               To już wszystko na dziś — odpocznij!
             </h3>
-            <p className="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
+            <p className="w-full max-w-2xl min-w-0 whitespace-normal break-words [overflow-wrap:anywhere] text-xs sm:text-sm text-gray-300 leading-relaxed">
               Wszystkie zaplanowane zajęcia na dzisiaj dobiegły końca. Możesz przejrzeć swoje notatki, zadania lub sprawdzić jutrzejszy plan w kalendarzu.
             </p>
           </div>

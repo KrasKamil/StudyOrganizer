@@ -60,7 +60,7 @@ function AppShell() {
         <Sidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
         <div className="flex-1 overflow-hidden flex flex-col relative w-full max-w-full min-w-0">
           <MobileTopBar onOpenMenu={() => setMobileOpen(true)} />
-          <main className="flex-1 overflow-y-auto overflow-x-hidden flex flex-col relative pb-16 md:pb-0 w-full max-w-full min-w-0">
+          <main className="flex-1 overflow-y-auto overflow-x-hidden flex flex-col relative pb-28 md:pb-6 [padding-bottom:calc(2rem+env(safe-area-inset-bottom))] md:[padding-bottom:1.5rem] w-full max-w-full min-w-0">
             <Routes>
               <Route path="/" element={<Navigate to="/today" replace />} />
               <Route path="/today" element={<TodayView />} />

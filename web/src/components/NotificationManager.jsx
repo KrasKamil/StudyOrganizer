@@ -25,6 +25,7 @@ export default function NotificationManager() {
   const { sessions } = useData();
   const lastLocationCheckRef = useRef(0);
   const activeCoordsRef = useRef(getLastKnownLocation());
+  const isCheckingRef = useRef(false);
 
   // 1. Initial service worker & foreground listener setup
   useEffect(() => {
@@ -44,7 +45,15 @@ export default function NotificationManager() {
   useEffect(() => {
     if (!sessions || sessions.length === 0) return;
 
-    const checkUpcomingClasses = async () => {
+    const withTimeout = (promise, timeoutMs) => Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Operation timed out')), timeoutMs)),
+    ]);
+
+    const checkUpcomingClasses = async (refreshLocation = true) => {
+      if (isCheckingRef.current) return;
+      isCheckingRef.current = true;
+      try {
       const permission = getNotificationPermission();
       const isEnabled = localStorage.getItem(PUSH_STORAGE_KEY) === 'true';
 
@@ -56,13 +65,13 @@ export default function NotificationManager() {
       const now = Date.now();
 
       // Refresh GPS coordinates gently (at most once every 10 minutes)
-      if (settings.locationAware && now - lastLocationCheckRef.current > 10 * 60 * 1000) {
+      if (refreshLocation && settings.locationAware && now - lastLocationCheckRef.current > 10 * 60 * 1000) {
         lastLocationCheckRef.current = now;
         try {
-          const freshCoords = await getCurrentCoordinates({
+          const freshCoords = await withTimeout(getCurrentCoordinates({
             timeout: 6000,
             enableHighAccuracy: false,
-          });
+          }), 4000);
           activeCoordsRef.current = freshCoords;
         } catch {
           // If GPS fails/denied, fallback to last known or home coords smoothly
@@ -87,7 +96,7 @@ export default function NotificationManager() {
 
         if (evalResult.shouldNotifyNow && !wasNotificationSent(notificationKey)) {
           console.log(`[NotificationManager] Dispatching alert: ${evalResult.title}`);
-          const sent = await showDeviceNotification(evalResult.title, {
+          const sent = await withTimeout(showDeviceNotification(evalResult.title, {
             body: evalResult.body,
             tag: notificationKey,
             data: {
@@ -96,12 +105,15 @@ export default function NotificationManager() {
               actionLabel: evalResult.actionLabel,
               type: evalResult.type,
             },
-          });
+          }), 4000).catch(() => false);
 
           if (sent) {
             markNotificationAsSent(notificationKey);
           }
         }
+      }
+      } finally {
+        isCheckingRef.current = false;
       }
     };
 
@@ -110,7 +122,14 @@ export default function NotificationManager() {
 
     // Re-check every 60 seconds
     const interval = setInterval(checkUpcomingClasses, 60 * 1000);
-    return () => clearInterval(interval);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') checkUpcomingClasses(false);
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [sessions]);
 
   // Headless background provider, renders nothing directly

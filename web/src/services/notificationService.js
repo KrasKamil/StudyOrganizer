@@ -115,7 +115,15 @@ export async function showDeviceNotification(title, options = {}) {
   try {
     // Prefer service worker registration on mobile (required for Android & iOS PWA)
     if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.ready;
+      let reg = null;
+      try {
+        reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Service Worker readiness timed out')), 3000)),
+        ]);
+      } catch (readyError) {
+        console.info('Service Worker unavailable; falling back to browser notification:', readyError);
+      }
       if (reg?.showNotification) {
         await reg.showNotification(title, defaultOptions);
         return true;
@@ -123,8 +131,13 @@ export async function showDeviceNotification(title, options = {}) {
     }
 
     // Fallback to classic desktop Notification constructor
-    new Notification(title, defaultOptions);
-    return true;
+    try {
+      new Notification(title, defaultOptions);
+      return true;
+    } catch (fallbackError) {
+      console.warn('Could not display fallback notification:', fallbackError);
+      return false;
+    }
   } catch (err) {
     console.warn('Could not display device notification:', err);
     return false;
@@ -186,6 +199,8 @@ export function setupForegroundMessageListener(onReceive) {
         }
       });
     }
+  }).catch((err) => {
+    console.warn('Foreground messaging setup failed:', err);
   });
 
   return () => {

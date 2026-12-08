@@ -166,7 +166,7 @@ export default function TodayView() {
   const getCourse = (courseId) => courses.find((c) => c.id === courseId);
 
   return (
-    <div className="flex-1 overflow-y-auto overflow-x-hidden p-2.5 sm:p-5 md:p-6 space-y-3 sm:space-y-4 flex flex-col h-full w-full max-w-full min-w-0">
+    <div className="flex-1 overflow-x-hidden p-2.5 sm:p-5 md:p-6 pb-28 md:pb-6 [padding-bottom:calc(2rem+env(safe-area-inset-bottom))] md:[padding-bottom:1.5rem] space-y-3 sm:space-y-4 flex flex-col w-full max-w-full min-w-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
         <div className="min-w-0">
@@ -223,7 +223,7 @@ export default function TodayView() {
 
       {/* ── HERO BANNER: END OF DAY / TRWAJĄ TERAZ / NAJBLIŻSZE ZAJĘCIA ── */}
       {allTodayClassesPassed ? (
-        <div className="relative overflow-hidden rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-950/25 via-gray-900 to-gray-900 p-5 sm:p-6 pb-6 sm:pb-7 md:p-6 md:pb-7 min-h-[145px] shadow-lg flex flex-col md:flex-row md:items-start justify-between gap-4 md:gap-6">
+        <div className="relative overflow-hidden rounded-2xl mb-8 sm:mb-10 border border-emerald-500/40 bg-gradient-to-br from-emerald-950/25 via-gray-900 to-gray-900 p-5 sm:p-6 pb-7 sm:pb-8 md:p-6 md:pb-8 min-h-[145px] shadow-lg flex flex-col md:flex-row md:items-start justify-between gap-4 md:gap-6">
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
@@ -241,7 +241,7 @@ export default function TodayView() {
               Wszystkie zaplanowane zajęcia na dzisiaj dobiegły końca. Możesz przejrzeć swoje notatki, zadania lub sprawdzić jutrzejszy plan w kalendarzu.
             </p>
           </div>
-          <div className="flex items-center gap-2 flex-shrink-0 pt-2 md:pt-1">
+          <div className="flex items-center gap-2 flex-shrink-0 mt-4 md:mt-0 pt-2 md:pt-1">
             <Link
               to="/calendar"
               className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-semibold text-xs border border-gray-700 transition-colors shadow-sm"
